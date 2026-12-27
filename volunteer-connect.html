@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Volunteer Connect</title>
+  <style>
+    /* Colors in one place, easy to change */
+    :root {
+      --bg: #f5f8f6;
+      --card: #ffffff;
+      --text: #17302a;
+      --green: #146c54;
+      --yellow: #ffd166;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: Verdana, Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+
+    /* Navigation bar */
+    nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; padding: 15px 8%; background: var(--green); }
+    nav a { color: white; text-decoration: none; margin-right: 18px; }
+    nav a:hover { text-decoration: underline; }
+
+    header { background: var(--yellow); color: #17302a; padding: 60px 8%; }
+    header h1 { font-size: 2.2rem; line-height: 1.2; max-width: 600px; margin-bottom: 12px; }
+    header p { max-width: 520px; margin-bottom: 22px; }
+
+    .btn { display: inline-block; background: var(--green); color: white; padding: 10px 20px; border: none; border-radius: 6px; font: inherit; text-decoration: none; cursor: pointer; }
+    .btn:hover { opacity: 0.85; }
+
+    section { padding: 40px 8%; }
+    h2 { margin-bottom: 20px; }
+
+    /* Event cards */
+    .events { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 20px; }
+    .card { background: var(--card); border-top: 6px solid var(--green); border-radius: 8px; padding: 20px; }
+    .card p { margin-bottom: 10px; }
+
+    /* Sign-up form */
+    form { max-width: 450px; }
+    label { display: block; margin-bottom: 4px; }
+    input, select { width: 100%; padding: 10px; margin-bottom: 16px; font: inherit; border: 1px solid #8aa59c; border-radius: 6px; }
+
+    /* ===== 3D effects ===== */
+    /* perspective gives the parent depth */
+    .events { perspective: 900px; }
+    .card { box-shadow: 8px 8px 0 #b7d3c8; transition: transform 0.4s, box-shadow 0.4s; }
+    .card:hover, .card:focus-within {
+      transform: rotateX(8deg) rotateY(-8deg) translateY(-8px);
+      box-shadow: 16px 18px 0 #b7d3c8;
+    }
+
+    /* Button that looks raised and presses down */
+    .btn { box-shadow: 0 5px 0 #0b3d2e; transition: transform 0.1s, box-shadow 0.1s; }
+    .btn:active { transform: translateY(5px); box-shadow: none; }
+
+    /* Layered 3D heading */
+    header h1 { text-shadow: 1px 1px 0 #d9a93a, 2px 2px 0 #d9a93a, 3px 3px 0 #d9a93a, 4px 4px 0 #d9a93a; }
+
+    footer { text-align: center; padding: 20px; background: var(--green); color: white; }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <a href="#home"><b>Volunteer Connect</b></a>
+    <div>
+      <a href="#events">Events</a>
+      <a href="#join">Join</a>
+      <a href="#contact">Contact</a>
+    </div>
+  </nav>
+
+  <header id="home">
+    <h1>Give a few hours. Help your neighbourhood.</h1>
+    <p>Volunteer Connect brings students together with local causes that need helping hands.</p>
+    <a href="#events" class="btn">See events</a>
+  </header>
+
+  <section id="events">
+    <h2>Upcoming events</h2>
+    <div class="events">
+      <div class="card">
+        <h3>Tree plantation drive</h3>
+        <p>Sunday, 10 January<br>College campus</p>
+        <a href="#join" class="btn">Volunteer</a>
+      </div>
+      <div class="card">
+        <h3>Teach school children</h3>
+        <p>Every Saturday<br>Community centre</p>
+        <a href="#join" class="btn">Volunteer</a>
+      </div>
+      <div class="card">
+        <h3>Blood donation camp</h3>
+        <p>Friday, 22 January<br>City hospital</p>
+        <a href="#join" class="btn">Volunteer</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="join">
+    <h2>Join as a volunteer</h2>
+    <form>
+      <label for="name">Full name</label>
+      <input type="text" id="name" name="name" required>
+
+      <label for="email">Email</label>
+      <input type="email" id="email" name="email" required>
+
+      <label for="event">Choose an event</label>
+      <select id="event" name="event">
+        <option>Tree plantation drive</option>
+        <option>Teach school children</option>
+        <option>Blood donation camp</option>
+      </select>
+
+      <button type="submit" class="btn">Sign up</button>
+    </form>
+  </section>
+
+  <footer id="contact">
+    <p>Contact us: hello@volunteerconnect.example</p>
+  </footer>
+
+</body>
+</html>
