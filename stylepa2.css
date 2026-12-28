@@ -1,0 +1,148 @@
+/* Page */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 30px 16px;
+    background-color: #dfe7f5;
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: #1f2a44;
+}
+
+/* Heading and line */
+h1 {
+    margin: 0 0 10px;
+    color: #243b80;
+}
+
+hr {
+    width: 120px;
+    height: 4px;
+    margin: 24px;
+    border: none;
+    border-radius: 2px;
+    background-color: #e0a100;
+    text-align: center;
+}
+
+/* Form card */
+form {
+    width: 100%;
+    max-width: 480px;
+    margin: auto;
+    padding: 30px;
+    background-color: #ffffff;
+    border-radius: 14px;
+    border-top: 8px solid #243b80;
+    
+}
+
+form p {
+    margin:  18px;
+}
+
+label {
+    display: inline-block;
+    margin-bottom: 6px;
+    font-weight: 600;
+}
+
+/* Text boxes, date, file, dropdown, textarea */
+input[type="text"],
+input[type="email"],
+input[type="date"],
+input[type="file"],
+select,
+textarea {
+    display: block;
+    width: 100%;
+    min-height: 42px;
+    padding: 9px 12px;
+    border: 1px solid #b8c2da;
+    border-radius: 8px;
+    background-color: #f8faff;
+    font: inherit;
+    color: inherit;
+    
+}
+
+textarea {
+    height: 110px;
+    resize: vertical;
+}
+
+input[type="text"]:hover,
+input[type="email"]:hover,
+input[type="date"]:hover,
+input[type="file"]:hover,
+select:hover,
+textarea:hover {
+    border-color: #243b80;
+}
+
+
+
+/* Radio buttons */
+input[type="radio"] {
+    width: 16px;
+    height: 16px;
+    margin: 0 4px 0 14px;
+    vertical-align: middle;
+    accent-color: #243b80;
+    cursor: pointer;
+}
+
+/* Buttons */
+button {
+    display: flex;
+    gap: 12px;
+    margin: 26px 0 0;
+}
+
+input[type="submit"],
+input[type="reset"] {
+    flex: 1;
+    height: 46px;
+    padding: 0 20px;
+    border: 2px solid #243b80;
+    border-radius: 8px;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s, transform 0.2s;
+}
+
+input[type="submit"] {
+    background-color: #243b80;
+    color: #ffffff;
+}
+
+input[type="submit"]:hover {
+    background-color: #162759;
+    transform: translateY(-2px);
+}
+
+input[type="reset"] {
+    background-color: #ffffff;
+    color: #243b80;
+}
+
+input[type="reset"]:hover {
+    background-color: #e6ebf8;
+    transform: translateY(-2px);
+}
+footer{
+    text-shadow: #162759;
+    text-decoration-color: #243b80;
+    font-size: medium;
+    font-style: italic;
+}
+
+/* Small screens */
+@media (max-width: 480px) {
+    form {
+        padding: 20px;
+    }
+}
