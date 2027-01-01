@@ -1,0 +1,100 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RainSafe 2W</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+:root{--n:#0F1B2D;--a:#F59E0B;--g:#16A34A;--l:#F3F4F6}
+body{margin:0;font-family:Calibri,Arial,sans-serif;color:#1F2937;background:#fff}
+header{background:var(--n);color:#fff;padding:12px 16px;border-bottom:4px solid var(--a)}
+header small{color:#D1D5DB;display:block}
+nav{display:flex;flex-wrap:wrap;gap:6px;padding:10px 16px;background:var(--l)}
+nav button{border:0;padding:8px 12px;border-radius:6px;background:#fff;cursor:pointer;font-size:14px}
+nav button.on{background:var(--n);color:#fff}
+section{display:none;padding:16px;max-width:900px;margin:auto}section.on{display:block}
+.card{background:var(--l);border-left:5px solid var(--a);padding:10px 14px;margin:10px 0;border-radius:4px}
+.ok{border-color:var(--g)}.warn{background:#FEF3C7}
+#map{height:380px;border-radius:6px}
+input,select,textarea,button.p{font-size:14px;padding:8px;margin:4px 0;width:100%;box-sizing:border-box}
+button.p{background:var(--a);border:0;border-radius:6px;font-weight:bold;cursor:pointer}
+table{border-collapse:collapse;width:100%}td,th{padding:6px;border-bottom:1px solid #ddd;text-align:left;font-size:13px}
+img{max-width:100%}.tag{padding:2px 6px;border-radius:4px;background:var(--a);font-size:12px}.v{background:var(--g);color:#fff}
+</style></head><body>
+<header><b>RainSafe 2W</b><small>Making hidden road hazards visible before they become accidents. Prototype: sample data is labelled.</small></header>
+<nav id="nav"></nav>
+
+<section id="detect"><h3>Road hazard detection</h3>
+<input type="file" id="file" accept="image/*"><button class="p" onclick="analyze()">Analyse image</button>
+<div id="dres"></div></section>
+
+<section id="map_s"><h3>Live hazard map</h3><div id="map"></div><p id="legend"></p></section>
+
+<section id="report"><h3>Report a hazard</h3>
+<p>Click the map tab location, or:</p><button class="p" onclick="gps()">Use my GPS location</button>
+<input id="lat" placeholder="Latitude" value="19.0760"><input id="lon" placeholder="Longitude" value="72.8777">
+<select id="type"><option value="confirmed_damage">Pothole / road damage</option>
+<option value="suspected_water_pothole">Suspected water-covered pothole</option>
+<option value="waterlogging">General waterlogging</option><option value="unverified">Other / unverified</option></select>
+<textarea id="desc" placeholder="Describe the road condition"></textarea>
+<button class="p" onclick="submitReport()">Submit report</button><div id="rres"></div></section>
+
+<section id="rider"><h3>Rider dashboard (simulated rider)</h3>
+<select id="target"></select><button class="p" onclick="ride()">Start simulated ride</button>
+<div id="warn" class="card">Choose a hazard and start the ride. The rider position is simulated, not real GPS.</div>
+<div id="riskbox"></div></section>
+
+<section id="admin"><h3>Authority dashboard</h3><div id="stats"></div>
+<h4>Priority and pending verification</h4><table id="tbl"></table>
+<h4>Reports per day</h4><table id="trend"></table></section>
+
+<script>
+const T={confirmed_damage:"Confirmed road damage",suspected_water_pothole:"Suspected water-covered pothole",waterlogging:"General waterlogging",unverified:"Unverified hazard"};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const tabs=[["detect","Detect"],["map_s","Map"],["report","Report"],["rider","Rider"],["admin","Authority"]];
+nav.innerHTML=tabs.map(t=>`<button id="b_${t[0]}" onclick="show('${t[0]}')">${t[1]}</button>`).join("");
+let map,layer,R=[],lastConf=0;
+function show(id){document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id==id));
+ tabs.forEach(t=>document.getElementById("b_"+t[0]).classList.toggle("on",t[0]==id));
+ if(id=="map_s"){initMap();setTimeout(()=>map.invalidateSize(),100)}load()}
+function initMap(){if(map)return;map=L.map("map").setView([19.076,72.8777],14);
+ L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap"}).addTo(map);layer=L.layerGroup().addTo(map);
+ map.on("click",e=>{lat.value=e.latlng.lat.toFixed(5);lon.value=e.latlng.lng.toFixed(5)})}
+async function load(){R=await (await fetch("/api/reports")).json();
+ if(layer){layer.clearLayers();R.forEach(r=>L.circleMarker([r.lat,r.lon],{radius:8+r.count*2,color:r.verified?"#16A34A":"#F59E0B",fillOpacity:.6})
+  .bindPopup(`<b>${T[r.type]}</b><br>${esc(r.description)}<br>Reports: ${r.count}<br>${r.verified?"Verified":"Unverified"}<br>${new Date(r.ts*1000).toLocaleString()}`).addTo(layer))}
+ legend.innerHTML="Green ring = verified, amber = unverified. Bigger = more merged reports. Click the map to pick a report location.";
+ target.innerHTML=R.map(r=>`<option value="${r.id}">${T[r.type]} (${esc(r.description||"no description").slice(0,30)})</option>`).join("");admin()}
+async function analyze(){const f=file.files[0];if(!f){dres.innerHTML="Choose an image first.";return}
+ const fd=new FormData();fd.append("file",f);dres.innerHTML="Analysing...";
+ const d=await (await fetch("/api/analyze",{method:"POST",body:fd})).json();
+ if(!d.model_loaded){dres.innerHTML=`<div class="card warn">${esc(d.message)}</div>`;return}
+ lastConf=d.detections.reduce((m,x)=>Math.max(m,x.confidence),0);
+ const found=d.detections.length>0;
+ dres.innerHTML=`<img src="data:image/jpeg;base64,${d.image}">
+ <div class="card ${found?'':'ok'}"><b>${found?"Visible road damage detected (real model output)":"No visible damage detected"}</b><br>
+ ${d.detections.map(x=>esc(x.label)+": "+x.confidence).join("<br>")}
+ <p>${found?"Treat as unverified until other riders confirm.":"This does not rule out a pothole hidden under water. A photo cannot show depth beneath opaque water."}</p>
+ ${found?'<button class="p" onclick="show(\'report\')">Create a report from this</button>':""}</div>`}
+function gps(){navigator.geolocation.getCurrentPosition(p=>{lat.value=p.coords.latitude.toFixed(5);lon.value=p.coords.longitude.toFixed(5)},()=>alert("Location blocked"))}
+async function submitReport(){const b={lat:+lat.value,lon:+lon.value,type:type.value,description:desc.value,det_conf:lastConf};
+ const d=await (await fetch("/api/reports",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)})).json();
+ rres.innerHTML=`<div class="card ok">${d.merged?"Merged with a nearby existing report (within 25 m).":"Report added."} See the Map tab.</div>`;lastConf=0;load()}
+const hav=(a,b,c,d)=>{const p=Math.PI/180,x=Math.sin((c-a)*p/2)**2+Math.cos(a*p)*Math.cos(c*p)*Math.sin((d-b)*p/2)**2;return 12742000*Math.asin(Math.sqrt(x))};
+function msg(r,rk){const recent=Date.now()/1000-r.ts<3600?"Recently updated hazard. ":"";
+ if(r.type=="confirmed_damage")return recent+"Pothole reported ahead. Reduce speed gradually.";
+ if((r.type=="suspected_water_pothole"||r.type=="waterlogging")&&rk.level!="Low")return recent+"Possible water-covered pothole ahead. Slow down gradually and keep a steady line.";
+ return recent+"Road condition requires caution."}
+async function ride(){const r=R.find(x=>x.id==target.value);if(!r)return;
+ const rk=await (await fetch(`/api/risk?lat=${r.lat}&lon=${r.lon}`)).json();
+ riskbox.innerHTML=`<div class="card">Risk estimate at hazard: <b>${rk.level}</b> (score ${rk.score}). Rain (yesterday+today): ${rk.rain_mm??"unavailable"} mm.<br><small>${rk.note}</small></div>`;
+ let i=0;const n=14,lat0=r.lat-0.0054;
+ const id=setInterval(()=>{const la=lat0+(r.lat-lat0)*i/n,d=Math.round(hav(la,r.lon,r.lat,r.lon));
+  warn.className="card"+(d<300?" warn":"");warn.innerHTML=d<300?`<b>${d} m ahead:</b> ${msg(r,rk)}`:`Rider is ${d} m away. No warning yet.`;
+  if(++i>n)clearInterval(id)},600)}
+function admin(){const now=Date.now()/1000,pend=R.filter(r=>!r.verified),hi=R.filter(r=>r.count>=2||r.type=="suspected_water_pothole");
+ stats.innerHTML=`<div class="card">Total hazards: <b>${R.length}</b> &nbsp; Pending verification: <b>${pend.length}</b> &nbsp; High priority: <b>${hi.length}</b></div>`;
+ tbl.innerHTML="<tr><th>Type</th><th>Reports</th><th>Age</th><th>Status</th><th></th></tr>"+R.map(r=>`<tr><td>${T[r.type]}${r.sample?" <i>(sample)</i>":""}</td><td>${r.count}</td><td>${Math.round((now-r.ts)/3600)} h</td>
+ <td><span class="tag ${r.verified?'v':''}">${r.verified?"Verified":"Pending"}</span></td><td><button onclick="fetch('/api/reports/${r.id}/verify',{method:'POST'}).then(load)">Toggle verify</button></td></tr>`).join("");
+ const days={};R.forEach(r=>{const k=new Date(r.ts*1000).toLocaleDateString();days[k]=(days[k]||0)+1});
+ trend.innerHTML="<tr><th>Date</th><th>Hazards last updated</th></tr>"+Object.entries(days).map(e=>`<tr><td>${e[0]}</td><td>${e[1]}</td></tr>`).join("")}
+show("detect");
+</script></body></html>
